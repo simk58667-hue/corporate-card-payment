@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>7423 법인카드 결제 </title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; display: flex; justify-content: center; padding: 14px; }
+  .wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+  .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
+  .car-btn { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; font-weight: 900; font-size: 22px; padding: 4px 10px; border-radius: 10px; cursor: pointer; }
+  .title { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; }
+  .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 14px; font-weight: 800; }
+  .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; }
+  .cal-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 800; color: #1e3a8a; }
+  .cal-badge { font-size: 11px; background: #dbeafe; color: #1d4ed8; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 3px; font-size: 12px; }
+  .cal-dow { font-weight: 700; color: #64748b; padding-bottom: 4px; font-size: 11px; }
+  .cal-dow:first-child { color: #ef4444; }
+  .cal-dow:last-child { color: #2563eb; }
+  .cal-day { padding: 5px 0; border-radius: 6px; color: #334155; font-weight: 500; }
+  .cal-today { border: 1.5px solid #94a3b8; font-weight: 800; }
+  .cal-used { background: #2563eb; color: #ffffff !important; font-weight: 800; border-radius: 50%; }
+  .bal-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 14px; padding: 18px; text-align: center; }
+  .bal-sub { font-size: 13px; color: #93c5fd; margin-bottom: 5px; }
+  .bal-num { font-size: 31px; font-weight: 800; }
+  .rec-box { margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: none; font-size: 14px; line-height: 1.5; }
+  .rec-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #2563eb; margin-bottom: 6px; }
+  .rec-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-top: 8px; display: none; border: 1px solid #cbd5e1; }
+  .btn-group { display: flex; flex-direction: column; gap: 8px; }
+  .btn-kakao { background: #fee500; color: #191919; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 10px rgba(254,229,0,0.35); }
+  .btn-all { background: #1e293b; color: #ffffff; border: none; border-radius: 14px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 12px; }
+  .tab { border: none; background: transparent; padding: 11px; border-radius: 8px; font-size: 14px; font-weight: 700; color: #64748b; cursor: pointer; }
+  .tab.active { background: #fff; color: #2563eb; box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
+  .inp { width: 100%; padding: 13px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; margin-bottom: 10px; outline: none; background: #fff; }
+  .date-row { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 13px; margin-bottom: 10px; }
+  .date-row label { font-size: 14px; font-weight: 700; color: #475569; }
+  .date-row select { border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 8px; outline: none; }
+  .amt-wrap { position: relative; margin-bottom: 10px; }
+  .amt-wrap .inp { margin-bottom: 0; padding-right: 36px; text-align: right; font-weight: 800; font-size: 18px; color: #0f172a; }
+  .amt-unit { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: #475569; font-weight: 700; font-size: 15px; }
+  .photo-lbl { display: block; border: 1.5px dashed #93c5fd; background: #eff6ff; color: #2563eb; border-radius: 10px; padding: 12px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+  #prevBox { display: none; text-align: center; margin-bottom: 10px; }
+  #prevImg { max-width: 100%; max-height: 150px; border-radius: 8px; border: 1px solid #cbd5e1; }
+  .btn-save { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
+  .list-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #475569; margin-bottom: 10px; }
+  .list { list-style: none; max-height: 220px; overflow-y: auto; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 5px; margin-right: 5px; }
+  .t-fuel { background: #dbeafe; color: #1d4ed8; }
+  .t-part { background: #f3e8ff; color: #7e22ce; }
+  .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <button type="button" class="car-btn" onclick="toggleCar()"><span id="carTxt">7423</span> <span style="font-size:14px">✎</span></button>
+      <span class="title"> 법인체크결제(주유외 고장수리)</span>
+    </div>
+    <div class="car-edit" id="carEdit">
+      <input type="text" id="carInp" placeholder="차량번호 입력">
+      <button type="button" onclick="saveCar()">변경</button>
+    </div>
+    <div class="cal-box">
+      <div class="cal-head">
+        <span id="calTitle"></span>
+        <span class="cal-badge">● 파란원: 카드사용일 (매월 1일 자동초기화)</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="bal-box">
+      <div class="bal-sub">남은 잔액 (월 한도 2,000,000원)</div>
+      <div class="bal-num" id="balTxt">2,000,000원</div>
+    </div>
+    <div class="rec-box" id="recBox">
+      <div class="rec-top"><span>최근 결제 정산 내역</span><span id="recDate"></span></div>
+      <div id="recDet"></div>
+      <img class="rec-img" id="recImg" alt="영수증">
+    </div>
+  </div>
+  <div class="btn-group">
+    <button type="button" class="btn-kakao" onclick="sendKakao()">💬 최근 결제건(영수증) 카톡 전송</button>
+    <button type="button" class="btn-all" onclick="sendAllReport()">📋 이번 달 전체 사용내역(1일~말일) 카톡 전송</button>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button type="button" class="tab active" id="tFuel" onclick="setType('주유')">⛽ 주유비</button>
+      <button type="button" class="tab" id="tPart" onclick="setType('소모품')">🔧 소모품</button>
+    </div>
+    <div class="date-row">
+      <label for="daySelect">📅 결제 날짜 선택</label>
+      <select id="daySelect"></select>
+    </div>
+    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수)">
+    <div class="amt-wrap">
+      <input type="text" inputmode="numeric" class="inp" id="amtInp" placeholder="결제 금액 입력" oninput="formatComma(this)">
+      <span class="amt-unit">원</span>
+    </div>
+    <label class="photo-lbl">
+      📸 영수증 사진 첨부하기
+      <input type="file" id="fileInp" accept="image/*" style="display:none" onchange="readImg(this)">
+    </label>
+    <div id="prevBox"><img id="prevImg" alt="미리보기"></div>
+    <button type="button" class="btn-save" onclick="saveItem()">차감 및 정산 저장</button>
+  </div>
+  <div class="card">
+    <div class="list-top"><span>이번 달 누적 결제 내역</span><span id="cntTxt">0건</span></div>
+    <ul class="list" id="hList"></ul>
+  </div>
+</div>
+<script>
+  var BUDGET = 2000000, curType = '주유', curImg = '', carNum = '7423', items = [];
+  var now = new Date(), curYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+  try {
+    carNum = localStorage.getItem('c_num_m') || '7423';
+    var savedYM = localStorage.getItem('c_ym_m');
+    if (savedYM && savedYM !== curYM) { items = []; localStorage.setItem('c_items_m', JSON.stringify(items)); }
+    else { items = JSON.parse(localStorage.getItem('c_items_m')) || []; }
+    localStorage.setItem('c_ym_m', curYM);
+  } catch (e) {}
+
+  function initDaySelect() {
+    var sel = document.getElementById('daySelect'), y = now.getFullYear(), m = now.getMonth() + 1;
+    var lastDate = new Date(y, m, 0).getDate(), todayDate = now.getDate(), optHtml = '';
+    for (var d = 1; d <= lastDate; d++) {
+      var selected = (d === todayDate) ? ' selected' : '';
+      optHtml += '<option value="' + d + '"' + selected + '>' + m + '월 ' + d + '일' + (d === todayDate ? ' (오늘)' : '') + '</option>';
+    }
+    sel.innerHTML = optHtml;
+  }
+
+  function formatComma(el) {
+    var raw = el.value.replace(/[^0-9]/g, '');
+    el.value = raw.length > 0 ? String(parseInt(raw, 10)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+  }
+
+  function toggleCar() {
+    var b = document.getElementById('carEdit'), i = document.getElementById('carInp');
+    if (b.style.display === 'flex') { b.style.display = 'none'; }
+    else { i.value = carNum; b.style.display = 'flex'; i.focus(); }
+  }
+
+  function saveCar() {
+    var v = document.getElementById('carInp').value.trim();
+    if (v) { carNum = v; try { localStorage.setItem('c_num_m', carNum); } catch (e) {} document.getElementById('carEdit').style.display = 'none'; draw(); }
+  }
+
+  function setType(t) {
+    curType = t;
+    document.getElementById('tFuel').className = (t === '주유') ? 'tab active' : 'tab';
+    document.getElementById('tPart').className = (t === '소모품') ? 'tab active' : 'tab';
+  }
+
+  function readImg(inp) {
+    var f = inp.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement('canvas'), w = 600;
+        c.width = w; c.height = img.height * (w / img.width);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        curImg = c.toDataURL('image/jpeg', 0.75);
+        document.getElementById('prevImg').src = curImg;
+        document.getElementById('prevBox').style.display = 'block';
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function saveItem() {
+    var memo = document.getElementById('memoInp').value.trim();
+    var amt = parseInt(document.getElementById('amtInp').value.replace(/,/g, ''), 10);
+    if (!amt || amt <= 0) { alert('결제 금액을 입력해주세요.'); return; }
+    var d = new Date(), selectedDay = parseInt(document.getElementById('daySelect').value, 10);
+    var ds = d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(selectedDay).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    items.unshift({ type: curType, memo: memo, amt: amt, date: ds, day: selectedDay, img: curImg });
+    document.getElementById('memoInp').value = ''; document.getElementById('amtInp').value = '';
+    document.getElementById('fileInp').value = ''; document.getElementById('prevBox').style.display = 'none';
+    document.getElementById('daySelect').value = d.getDate(); curImg = '';
+    draw();
+  }
+
+  function delItem(idx) { if (confirm('내역을 삭제하고 잔액을 복구할까요?')) { items.splice(idx, 1); draw(); } }
+
+  function drawCalendar() {
+    var y = now.getFullYear(), m = now.getMonth(), todayDate = now.getDate();
+    document.getElementById('calTitle').innerText = y + '년 ' + (m + 1) + '월';
+    var usedDays = {}; for (var i = 0; i < items.length; i++) { if (items[i].day) usedDays[items[i].day] = true; }
+    var firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate();
+    var dows = ['일', '월', '화', '수', '목', '금', '토'], html = '';
+    for (var d = 0; d < 7; d++) html += '<div class="cal-dow">' + dows[d] + '</div>';
+    for (var b = 0; b < firstDay; b++) html += '<div></div>';
+    for (var day = 1; day <= lastDate; day++) {
+      var cls = 'cal-day' + (day === todayDate ? ' cal-today' : '') + (usedDays[day] ? ' cal-used' : '');
+      html += '<div class="' + cls + '">' + day + '</div>';
+    }
+    document.getElementById('calGrid').innerHTML = html;
+  }
+
+  function draw() {
+    document.getElementById('carTxt').innerText = carNum;
+    document.title = carNum + ' 법인체크결제 (주유외 고장수리)';
+    drawCalendar();
+    var ul = document.getElementById('hList'); ul.innerHTML = ''; var used = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; used += it.amt;
+      var tc = (it.type === '주유') ? 't-fuel' : 't-part';
+      var li = document.createElement('li'); li.className = 'item';
+      li.innerHTML = '<div><div><span class="tag ' + tc + '">' + it.type + '</span><strong>' + (it.memo || '카드결제') + '</strong>' + (it.img ? ' 📷' : '') + '</div><div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + it.date + '</div></div><div><span style="font-weight:700;color:#e11d48;">-' + it.amt.toLocaleString() + '원</span><button type="button" class="btn-del" onclick="delItem(' + i + ')">삭제</button></div>';
+      ul.appendChild(li);
+    }
+    var rem = BUDGET - used, bEl = document.getElementById('balTxt');
+    bEl.innerText = rem.toLocaleString() + '원'; bEl.style.color = (rem < 0) ? '#fca5a5' : '#ffffff';
+    document.getElementById('cntTxt').innerText = items.length + '건';
+    var rb = document.getElementById('recBox');
+    if (items.length > 0) {
+      var top = items[0]; rb.style.display = 'block';
+      document.getElementById('recDate').innerText = top.date;
+      document.getElementById('recDet').innerHTML = '항목: <strong>[' + top.type + '] ' + (top.memo || '카드결제') + '</strong><br>결제액: <strong style="color:#e11d48;">-' + top.amt.toLocaleString() + '원</strong>';
+      var ri = document.getElementById('recImg');
+      if (top.img) { ri.src = top.img; ri.style.display = 'block'; } else { ri.style.display = 'none'; }
+    } else { rb.style.display = 'none'; }
+    try { localStorage.setItem('c_items_m', JSON.stringify(items)); } catch (e) {}
+  }
+  function sendKakao() {
+    if (items.length === 0) { alert('전송할 내역이 없습니다. 먼저 금액을 입력해 저장해주세요.'); return; }
+    var top = items[0], remStr = document.getElementById('balTxt').innerText, usedDaysMap = {};
+    for (var i = 0; i < items.length; i++) { if (items[i].day) usedDaysMap[items[i].day] = true; }
+    var sortedDays = Object.keys(usedDaysMap).map(Number).sort(function(a, b) { return a - b; });
+    var daysText = sortedDays.map(function(d) { return d + '일'; }).join(', ');
+    var txt = '[' + carNum + ' 법인체크결제 (주유외 고장수리)]\n• 결제일시: ' + top.date + '\n• 항목: ' + top.type + ' (' + (top.memo || '카드결제') + ')\n• 결제금액: -' + top.amt.toLocaleString() + '원\n• 남은잔액: ' + remStr + '\n• 이번달 사용일: ' + daysText;
+
+    var c = document.createElement('canvas'); c.width = 720; c.height = top.img ? 960 : 480;
+    var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#1d4ed8'; ctx.font = '900 44px sans-serif'; ctx.fillText(carNum, 40, 68);
+    var cw = ctx.measureText(carNum).width;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('법인체크결제 (주유외 고장수리)', 40 + cw + 14, 65);
+    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(40, 95, 640, 140);
+    ctx.fillStyle = '#93c5fd'; ctx.font = '22px sans-serif'; ctx.fillText('남은 잔액 (월 한도 2,000,000원)', 70, 145);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(remStr, 70, 205);
+    ctx.fillStyle = '#334155'; ctx.font = '24px sans-serif';
+    ctx.fillText('결제일시: ' + top.date, 40, 285); ctx.fillText('항목: [' + top.type + '] ' + (top.memo || '카드결제'), 40, 330);
+    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('결제금액: -' + top.amt.toLocaleString() + '원', 40, 380);
+    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('이번 달 카드사용일: ' + daysText, 40, 425);
+
+    function done() {
+      c.toBlob(function(blob) {
+        var f = new File([blob], carNum + '_정산내역.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ title: carNum + ' 법인체크결제 정산', text: txt, files: [f] }).catch(function(){}); }
+        else if (navigator.share) { navigator.share({ title: carNum + ' 법인체크결제 정산', text: txt }).catch(function(){}); }
+        else { var a = document.createElement('a'); a.download = carNum + '_정산내역.png'; a.href = c.toDataURL('image/png'); a.click(); alert('정산 이미지가 저장되었습니다. 카카오톡에 첨부해주세요!'); }
+      }, 'image/png');
+    }
+    if (top.img) { var im = new Image(); im.onload = function() { ctx.drawImage(im, 40, 455, 640, 460); done(); }; im.src = top.img; }
+    else { done(); }
+  }
+
+  function sendAllReport() {
+    if (items.length === 0) { alert('이번 달 사용 내역이 없습니다.'); return; }
+    var sorted = items.slice().sort(function(a, b) { return a.day - b.day; });
+    var totalUsed = 0, linesText = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var it = sorted[i]; totalUsed += it.amt;
+      linesText.push('• ' + (now.getMonth()+1) + '/' + it.day + ' [' + it.type + '] ' + (it.memo || '카드결제') + ' : -' + it.amt.toLocaleString() + '원');
+    }
+    var rem = BUDGET - totalUsed, monthTitle = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월';
+    var fullTxt = '[' + carNum + ' ' + monthTitle + ' 법인체크결제 전체내역]\n' + linesText.join('\n') + '\n------------------------\n• 총 사용액: -' + totalUsed.toLocaleString() + '원\n• 남은 잔액: ' + rem.toLocaleString() + '원';
+
+    var rowH = 44, c = document.createElement('canvas'); c.width = 720; c.height = 360 + (sorted.length * rowH);
+    var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#1d4ed8'; ctx.font = '900 42px sans-serif'; ctx.fillText(carNum, 40, 65);
+    var cw = ctx.measureText(carNum).width;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(monthTitle + ' 전체 사용내역서', 40 + cw + 14, 62);
+    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(40, 90, 640, 120);
+    ctx.fillStyle = '#93c5fd'; ctx.font = '20px sans-serif'; ctx.fillText('총 사용액: -' + totalUsed.toLocaleString() + '원  (총 ' + sorted.length + '건)', 65, 135);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText('남은 잔액: ' + rem.toLocaleString() + '원', 65, 185);
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(40, 230, 640, 40);
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('날짜', 55, 257); ctx.fillText('구분 / 사용처', 165, 257); ctx.fillText('결제금액', 550, 257);
+
+    var yPos = 305;
+    for (var j = 0; j < sorted.length; j++) {
+      var row = sorted[j]; ctx.fillStyle = '#334155'; ctx.font = '21px sans-serif';
+      ctx.fillText((now.getMonth()+1) + '월 ' + row.day + '일', 55, yPos);
+      var desc = '[' + row.type + '] ' + (row.memo || '카드결제');
+      if (desc.length > 18) desc = desc.substring(0, 18) + '..';
+      ctx.fillText(desc, 165, yPos);
+      ctx.fillStyle = '#e11d48'; ctx.font = 'bold 21px sans-serif';
+      ctx.fillText('-' + row.amt.toLocaleString() + '원', 535, yPos);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(40, yPos + 14); ctx.lineTo(680, yPos + 14); ctx.stroke();
+      yPos += rowH;
+    }
+
+    c.toBlob(function(blob) {
+      var f = new File([blob], carNum + '_' + (now.getMonth()+1) + '월_전체내역서.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ title: carNum + ' 월간 전체 정산내역', text: fullTxt, files: [f] }).catch(function(){}); }
+      else if (navigator.share) { navigator.share({ title: carNum + ' 월간 전체 정산내역', text: fullTxt }).catch(function(){}); }
+      else { var a = document.createElement('a'); a.download = carNum + '_월간전체내역서.png'; a.href = c.toDataURL('image/png'); a.click(); alert('월간 전체 내역서 이미지가 저장되었습니다. 카카오톡에 첨부해주세요!'); }
+    }, 'image/png');
+  }
+
+  initDaySelect();
+  draw();
+</script>
+</body>
+</html>
+
+
