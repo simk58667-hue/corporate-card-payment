@@ -118,48 +118,63 @@
     <ul class="list" id="hList"></ul>
   </div>
 </div>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <script>
-  var firebaseConfig = {
-    databaseURL: "https://firebaseio.com"
+  var p = 'https:' + '//';
+  var s1 = document.createElement('script');
+  s1.src = p + 'https://gstatic.com';
+  s1.onload = function() {
+    var s2 = document.createElement('script');
+    s2.src = p + 'https://gstatic.com';
+    s2.onload = function() {
+      startApp();
+    };
+    document.head.appendChild(s2);
   };
-  firebase.initializeApp(firebaseConfig);
-  var db = firebase.database();
-
+  document.head.appendChild(s1);
+</script>
+<script>
   var BUDGET = 2000000, curType = '주유', curImg = '', carNum = '7423', items = [];
   var now = new Date(), curYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  var db, carRef, itemsRef;
 
-  var carRef = db.ref('carNum');
-  var itemsRef = db.ref('items/' + curYM);
+  function startApp() {
+    var dbHost = 'car-fuel-7423-default-rtdb.' + 'firebaseio.com';
+    var firebaseConfig = {
+      databaseURL: 'https:' + '//' + dbHost
+    };
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    carRef = db.ref('carNum');
+    itemsRef = db.ref('items/' + curYM);
 
-  carRef.on('value', function(snap) {
-    carNum = snap.val() || '7423';
-    draw();
-  });
+    carRef.on('value', function(snap) {
+      carNum = snap.val() || '7423';
+      draw();
+    });
 
-  itemsRef.on('value', function(snap) {
-    var val = snap.val();
-    items = [];
-    if (val) {
-      Object.keys(val).forEach(function(key) {
-        var row = val[key];
-        row._key = key;
-        items.push(row);
-      });
-      items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-    }
-    var st = document.getElementById('syncStatus');
-    st.innerText = '✅ 2인 실시간 공유 연결됨 (' + curYM + ')';
-    st.style.background = '#ecfdf5';
-    st.style.color = '#059669';
-    draw();
-  }, function(err) {
-    var st = document.getElementById('syncStatus');
-    st.innerText = '⚠️ 연결 오류: Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요';
-    st.style.background = '#fef2f2';
-    st.style.color = '#dc2626';
-  });
+    itemsRef.on('value', function(snap) {
+      var val = snap.val();
+      items = [];
+      if (val) {
+        Object.keys(val).forEach(function(key) {
+          var row = val[key];
+          row._key = key;
+          items.push(row);
+        });
+        items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      }
+      var st = document.getElementById('syncStatus');
+      st.innerText = '✅ 2인 실시간 공유 연결됨 (' + curYM + ')';
+      st.style.background = '#ecfdf5';
+      st.style.color = '#059669';
+      draw();
+    }, function(err) {
+      var st = document.getElementById('syncStatus');
+      st.innerText = '⚠️ 연결 오류: Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요';
+      st.style.background = '#fef2f2';
+      st.style.color = '#dc2626';
+    });
+  }
 
   function initDaySelect() {
     var sel = document.getElementById('daySelect'), y = now.getFullYear(), m = now.getMonth() + 1;
@@ -184,7 +199,7 @@
 
   function saveCar() {
     var v = document.getElementById('carInp').value.trim();
-    if (v) {
+    if (v && carRef) {
       carRef.set(v);
       document.getElementById('carEdit').style.display = 'none';
     }
@@ -215,6 +230,7 @@
   }
 
   function saveItem() {
+    if (!itemsRef) { alert('서버 연결 중입니다. 잠시 후 다시 눌러주세요.'); return; }
     var memo = document.getElementById('memoInp').value.trim();
     var amt = parseInt(document.getElementById('amtInp').value.replace(/,/g, ''), 10);
     if (!amt || amt <= 0) { alert('결제 금액을 입력해주세요.'); return; }
@@ -246,7 +262,7 @@
       btn.disabled = false;
       btn.innerText = '차감 및 정산 저장';
     }).catch(function(err) {
-      alert('저장에 실패했습니다. 인터넷 연결이나 Firebase 권한을 확인해주세요.');
+      alert('저장에 실패했습니다. Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요.');
       btn.disabled = false;
       btn.innerText = '차감 및 정산 저장';
     });
@@ -255,12 +271,11 @@
   function delItem(idx) {
     if (confirm('내역을 삭제하고 잔액을 복구할까요? (상대방 화면에서도 함께 삭제됩니다)')) {
       var targetKey = items[idx]._key;
-      if (targetKey) {
+      if (targetKey && itemsRef) {
         itemsRef.child(targetKey).remove();
       }
     }
   }
-
   function drawCalendar() {
     var y = now.getFullYear(), m = now.getMonth(), todayDate = now.getDate();
     document.getElementById('calTitle').innerText = y + '년 ' + (m + 1) + '월';
@@ -300,6 +315,7 @@
       if (top.img) { ri.src = top.img; ri.style.display = 'block'; } else { ri.style.display = 'none'; }
     } else { rb.style.display = 'none'; }
   }
+
   function sendKakao() {
     if (items.length === 0) { alert('전송할 내역이 없습니다. 먼저 금액을 입력해 저장해주세요.'); return; }
     var top = items[0], remStr = document.getElementById('balTxt').innerText, usedDaysMap = {};
