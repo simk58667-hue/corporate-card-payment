@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>7423 법인카드 결제 </title>
+<title>7423 법인카드 결제</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
   body { background: #f1f5f9; color: #1e293b; display: flex; justify-content: center; padding: 14px; }
@@ -12,6 +12,7 @@
   .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
   .car-btn { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; font-weight: 900; font-size: 22px; padding: 4px 10px; border-radius: 10px; cursor: pointer; }
   .title { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .sync-bar { text-align: center; font-size: 12px; font-weight: 700; padding: 6px; border-radius: 8px; margin-bottom: 10px; background: #ecfdf5; color: #059669; }
   .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; }
   .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 14px; font-weight: 800; }
   .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; }
@@ -48,6 +49,7 @@
   #prevBox { display: none; text-align: center; margin-bottom: 10px; }
   #prevImg { max-width: 100%; max-height: 150px; border-radius: 8px; border: 1px solid #cbd5e1; }
   .btn-save { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn-save:disabled { background: #94a3b8; cursor: not-allowed; }
   .list-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #475569; margin-bottom: 10px; }
   .list { list-style: none; max-height: 220px; overflow-y: auto; }
   .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
@@ -60,6 +62,7 @@
 <body>
 <div class="wrap">
   <div class="card">
+    <div class="sync-bar" id="syncStatus">🔄 2인 실시간 공유 연결 중...</div>
     <div class="header">
       <button type="button" class="car-btn" onclick="toggleCar()"><span id="carTxt">7423</span> <span style="font-size:14px">✎</span></button>
       <span class="title"> 법인체크결제(주유외 고장수리)</span>
@@ -98,7 +101,7 @@
       <label for="daySelect">📅 결제 날짜 선택</label>
       <select id="daySelect"></select>
     </div>
-    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수)">
+    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수, 김기사)">
     <div class="amt-wrap">
       <input type="text" inputmode="numeric" class="inp" id="amtInp" placeholder="결제 금액 입력" oninput="formatComma(this)">
       <span class="amt-unit">원</span>
@@ -108,24 +111,55 @@
       <input type="file" id="fileInp" accept="image/*" style="display:none" onchange="readImg(this)">
     </label>
     <div id="prevBox"><img id="prevImg" alt="미리보기"></div>
-    <button type="button" class="btn-save" onclick="saveItem()">차감 및 정산 저장</button>
+    <button type="button" class="btn-save" id="saveBtn" onclick="saveItem()">차감 및 정산 저장</button>
   </div>
   <div class="card">
     <div class="list-top"><span>이번 달 누적 결제 내역</span><span id="cntTxt">0건</span></div>
     <ul class="list" id="hList"></ul>
   </div>
 </div>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <script>
+  var firebaseConfig = {
+    databaseURL: "https://firebaseio.com"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.database();
+
   var BUDGET = 2000000, curType = '주유', curImg = '', carNum = '7423', items = [];
   var now = new Date(), curYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
-  try {
-    carNum = localStorage.getItem('c_num_m') || '7423';
-    var savedYM = localStorage.getItem('c_ym_m');
-    if (savedYM && savedYM !== curYM) { items = []; localStorage.setItem('c_items_m', JSON.stringify(items)); }
-    else { items = JSON.parse(localStorage.getItem('c_items_m')) || []; }
-    localStorage.setItem('c_ym_m', curYM);
-  } catch (e) {}
+  var carRef = db.ref('carNum');
+  var itemsRef = db.ref('items/' + curYM);
+
+  carRef.on('value', function(snap) {
+    carNum = snap.val() || '7423';
+    draw();
+  });
+
+  itemsRef.on('value', function(snap) {
+    var val = snap.val();
+    items = [];
+    if (val) {
+      Object.keys(val).forEach(function(key) {
+        var row = val[key];
+        row._key = key;
+        items.push(row);
+      });
+      items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    }
+    var st = document.getElementById('syncStatus');
+    st.innerText = '✅ 2인 실시간 공유 연결됨 (' + curYM + ')';
+    st.style.background = '#ecfdf5';
+    st.style.color = '#059669';
+    draw();
+  }, function(err) {
+    var st = document.getElementById('syncStatus');
+    st.innerText = '⚠️ 연결 오류: Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요';
+    st.style.background = '#fef2f2';
+    st.style.color = '#dc2626';
+  });
 
   function initDaySelect() {
     var sel = document.getElementById('daySelect'), y = now.getFullYear(), m = now.getMonth() + 1;
@@ -150,7 +184,10 @@
 
   function saveCar() {
     var v = document.getElementById('carInp').value.trim();
-    if (v) { carNum = v; try { localStorage.setItem('c_num_m', carNum); } catch (e) {} document.getElementById('carEdit').style.display = 'none'; draw(); }
+    if (v) {
+      carRef.set(v);
+      document.getElementById('carEdit').style.display = 'none';
+    }
   }
 
   function setType(t) {
@@ -165,10 +202,10 @@
     r.onload = function(e) {
       var img = new Image();
       img.onload = function() {
-        var c = document.createElement('canvas'), w = 600;
+        var c = document.createElement('canvas'), w = 550;
         c.width = w; c.height = img.height * (w / img.width);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        curImg = c.toDataURL('image/jpeg', 0.75);
+        curImg = c.toDataURL('image/jpeg', 0.65);
         document.getElementById('prevImg').src = curImg;
         document.getElementById('prevBox').style.display = 'block';
       };
@@ -181,16 +218,48 @@
     var memo = document.getElementById('memoInp').value.trim();
     var amt = parseInt(document.getElementById('amtInp').value.replace(/,/g, ''), 10);
     if (!amt || amt <= 0) { alert('결제 금액을 입력해주세요.'); return; }
+
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerText = '저장 및 공유 중...';
+
     var d = new Date(), selectedDay = parseInt(document.getElementById('daySelect').value, 10);
     var ds = d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(selectedDay).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-    items.unshift({ type: curType, memo: memo, amt: amt, date: ds, day: selectedDay, img: curImg });
-    document.getElementById('memoInp').value = ''; document.getElementById('amtInp').value = '';
-    document.getElementById('fileInp').value = ''; document.getElementById('prevBox').style.display = 'none';
-    document.getElementById('daySelect').value = d.getDate(); curImg = '';
-    draw();
+
+    var newRecord = {
+      type: curType,
+      memo: memo,
+      amt: amt,
+      date: ds,
+      day: selectedDay,
+      img: curImg,
+      createdAt: Date.now()
+    };
+
+    itemsRef.push(newRecord).then(function() {
+      document.getElementById('memoInp').value = '';
+      document.getElementById('amtInp').value = '';
+      document.getElementById('fileInp').value = '';
+      document.getElementById('prevBox').style.display = 'none';
+      document.getElementById('daySelect').value = d.getDate();
+      curImg = '';
+      btn.disabled = false;
+      btn.innerText = '차감 및 정산 저장';
+    }).catch(function(err) {
+      alert('저장에 실패했습니다. 인터넷 연결이나 Firebase 권한을 확인해주세요.');
+      btn.disabled = false;
+      btn.innerText = '차감 및 정산 저장';
+    });
   }
 
-  function delItem(idx) { if (confirm('내역을 삭제하고 잔액을 복구할까요?')) { items.splice(idx, 1); draw(); } }
+  function delItem(idx) {
+    if (confirm('내역을 삭제하고 잔액을 복구할까요? (상대방 화면에서도 함께 삭제됩니다)')) {
+      var targetKey = items[idx]._key;
+      if (targetKey) {
+        itemsRef.child(targetKey).remove();
+      }
+    }
+  }
 
   function drawCalendar() {
     var y = now.getFullYear(), m = now.getMonth(), todayDate = now.getDate();
@@ -230,7 +299,6 @@
       var ri = document.getElementById('recImg');
       if (top.img) { ri.src = top.img; ri.style.display = 'block'; } else { ri.style.display = 'none'; }
     } else { rb.style.display = 'none'; }
-    try { localStorage.setItem('c_items_m', JSON.stringify(items)); } catch (e) {}
   }
   function sendKakao() {
     if (items.length === 0) { alert('전송할 내역이 없습니다. 먼저 금액을 입력해 저장해주세요.'); return; }
@@ -315,5 +383,3 @@
 </script>
 </body>
 </html>
-
-
