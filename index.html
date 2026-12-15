@@ -119,12 +119,13 @@
   </div>
 </div>
 <script>
-  var p = 'https:' + '//';
+  var gHost = 'www.' + 'gst' + 'atic.com';
+  var gPath = '/firebasejs/8.10.1/';
   var s1 = document.createElement('script');
-  s1.src = p + 'https://gstatic.com';
+  s1.src = 'https://' + gHost + gPath + 'firebase-app.js';
   s1.onload = function() {
     var s2 = document.createElement('script');
-    s2.src = p + 'https://gstatic.com';
+    s2.src = 'https://' + gHost + gPath + 'firebase-database.js';
     s2.onload = function() {
       startApp();
     };
