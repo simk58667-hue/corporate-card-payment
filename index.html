@@ -20,11 +20,12 @@
   .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
   .car-btn { background: #fff7ed; color: #ea580c; border: 2px solid #fdba74; font-weight: 900; font-size: 20px; padding: 6px 12px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
   .title { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; word-break: keep-all; }
-  .sync-bar { text-align: center; font-size: 12px; font-weight: 700; padding: 6px; border-radius: 8px; margin-bottom: 10px; background: #ecfdf5; color: #059669; }
+  .sync-row { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .sync-bar { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 6px; border-radius: 8px; background: #ecfdf5; color: #059669; }
+  .btn-test { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #fff7ed; padding: 8px; border-radius: 10px; border: 1px solid #fed7aa; width: 100%; }
   .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #fdba74; border-radius: 6px; font-size: 14px; font-weight: 800; color: #9a3412; outline: none; }
   .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #f97316; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; cursor: pointer; }
-
   .month-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
   .month-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #334155; }
   .year-nav { display: flex; align-items: center; gap: 8px; }
@@ -73,12 +74,31 @@
   .t-fuel { background: #dbeafe; color: #1d4ed8; }
   .t-part { background: #f3e8ff; color: #7e22ce; }
   .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+  .urea-modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.72); z-index: 9999; justify-content: center; align-items: center; padding: 20px; }
+  .urea-modal { background: #fff; border: 3px solid #f97316; border-radius: 20px; padding: 24px 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: popIn 0.25s ease-out; }
+  .urea-modal-icon { font-size: 42px; margin-bottom: 8px; }
+  .urea-modal-title { font-size: 19px; font-weight: 900; color: #c2410c; margin-bottom: 10px; }
+  .urea-modal-desc { font-size: 14px; color: #334155; line-height: 1.55; margin-bottom: 18px; word-break: keep-all; }
+  .urea-modal-btn { background: #f97316; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 800; width: 100%; cursor: pointer; }
+  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 </head>
 <body>
+<div class="urea-modal-bg" id="ureaModalBg">
+  <div class="urea-modal">
+    <div class="urea-modal-icon">💬🚨</div>
+    <div class="urea-modal-title">요소수 보충 알림 도착!</div>
+    <div class="urea-modal-desc" id="ureaModalDesc"></div>
+    <button type="button" class="urea-modal-btn" onclick="closeUreaModal()">🔊 음성 안내 듣고 확인</button>
+  </div>
+</div>
+
 <div class="wrap">
   <div class="card">
-    <div class="sync-bar" id="syncStatus">🔄 3인 실시간 공유 연결 중...</div>
+    <div class="sync-row">
+      <div class="sync-bar" id="syncStatus">🔄 3인 실시간 공유 연결 중...</div>
+      <button type="button" class="btn-test" onclick="testUreaAlert()">🚨 알림테스트</button>
+    </div>
     <div class="header">
       <button type="button" class="car-btn" onclick="toggleCar()"><span id="carTxt">7423</span> <span style="font-size:14px">✎</span></button>
       <span class="title"> 법인체크결제(주유외 고장수리)</span>
@@ -89,7 +109,7 @@
     </div>
     <div class="month-box">
       <div class="month-top">
-        <span>📂 주유 로그(Log)</span>
+        <span>📂 월별 주유(Log)관리</span>
         <div class="year-nav">
           <button type="button" onclick="changeYear(-1)">◀</button>
           <span id="yearTxt">2026년</span>
@@ -128,7 +148,7 @@
       <label for="daySelect">📅 결제 날짜 선택</label>
       <select id="daySelect"></select>
     </div>
-    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수, 김기사)">
+    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수)">
     <div class="amt-wrap">
       <input type="text" inputmode="numeric" class="inp" id="amtInp" placeholder="결제 금액 입력" oninput="formatComma(this)">
       <span class="amt-unit">원</span>
@@ -164,7 +184,7 @@
   var BUDGET = 2000000, curType = '주유', curImg = '', carNum = '7423', items = [];
   var now = new Date();
   var selYear = now.getFullYear(), selMonth = now.getMonth() + 1;
-  var db, carRef, itemsRef;
+  var db, carRef, itemsRef, ureaVoiceText = '';
 
   function getSelYM() {
     return selYear + '-' + String(selMonth).padStart(2, '0');
@@ -183,13 +203,74 @@
     });
 
     loadMonthData();
+    checkUreaAlert();
+  }
+
+  function showUreaPopup(diffDays, lastStr) {
+    document.getElementById('ureaModalDesc').innerHTML =
+      '마지막 요소수 주입일(<strong>' + lastStr + '</strong>)로부터<br>' +
+      '<strong style="color:#ea580c; font-size:18px;">' + diffDays + '일</strong>이 경과했습니다.<br><br>' +
+      '주유량 약 200~240L 도달 시점입니다.<br><strong>요소수 12L 보충</strong>을 확인해 주세요.';
+    ureaVoiceText = carNum + ' 차량, 마지막 요소수 주입 후 ' + diffDays + '일이 지났습니다. 요소수 12리터 보충 시기입니다.';
+    document.getElementById('ureaModalBg').style.display = 'flex';
+    if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+  }
+
+  function testUreaAlert() {
+    showUreaPopup(14, (now.getMonth() + 1) + '월 ' + now.getDate() + '일 [테스트]');
+  }
+
+  function closeUreaModal() {
+    document.getElementById('ureaModalBg').style.display = 'none';
+    if (ureaVoiceText && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var msg = new SpeechSynthesisUtterance(ureaVoiceText);
+      msg.lang = 'ko-KR';
+      msg.rate = 0.95;
+      window.speechSynthesis.speak(msg);
+    }
+  }
+
+  function checkUreaAlert() {
+    if (!db) return;
+    var curYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    var prevYM = prevD.getFullYear() + '-' + String(prevD.getMonth() + 1).padStart(2, '0');
+
+    Promise.all([
+      db.ref('items/' + prevYM).once('value'),
+      db.ref('items/' + curYM).once('value')
+    ]).then(function(snaps) {
+      var lastUreaDate = null;
+      snaps.forEach(function(snap) {
+        var val = snap.val();
+        if (!val) return;
+        Object.keys(val).forEach(function(k) {
+          var row = val[k];
+          if (row.memo && row.memo.indexOf('요소수') !== -1 && row.date) {
+            var parts = row.date.split(' ')[0].split('.');
+            var dt = new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
+            if (!lastUreaDate || dt > lastUreaDate) lastUreaDate = dt;
+          }
+        });
+      });
+
+      var todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (lastUreaDate) {
+        var diffDays = Math.floor((todayZero - lastUreaDate) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 14) {
+          var lastStr = (lastUreaDate.getMonth() + 1) + '월 ' + lastUreaDate.getDate() + '일';
+          showUreaPopup(diffDays, lastStr);
+        }
+      }
+    });
   }
 
   function loadMonthData() {
     if (itemsRef) itemsRef.off();
     var ym = getSelYM();
     var st = document.getElementById('syncStatus');
-    st.innerText = '🔄 ' + selYear + '년 ' + selMonth + '월 창고 불러오는 중...';
+    st.innerText = '🔄 ' + selYear + '년 ' + selMonth + '월 창고 연결 중...';
     st.style.background = '#eff6ff';
     st.style.color = '#1d4ed8';
 
@@ -205,13 +286,13 @@
         });
         items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
       }
-      st.innerText = '✅ ' + selYear + '년 ' + selMonth + '월•주유 로그(Log) 관리';
+      st.innerText = '✅ ' + selYear + '년 ' + selMonth + '월 저장창고 연결됨';
       st.style.background = '#ecfdf5';
       st.style.color = '#059669';
       initDaySelect();
       draw();
     }, function(err) {
-      st.innerText = '⚠️ 연결 오류: Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요';
+      st.innerText = '⚠️ 연결 오류: Firebase 보안 규칙 확인 필요';
       st.style.background = '#fef2f2';
       st.style.color = '#dc2626';
     });
