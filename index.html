@@ -18,22 +18,23 @@
   .wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
   .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
   .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
-  .car-btn { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; font-weight: 900; font-size: 22px; padding: 4px 10px; border-radius: 10px; cursor: pointer; }
-  .title { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .car-btn { background: #fff7ed; color: #ea580c; border: 2px solid #fdba74; font-weight: 900; font-size: 20px; padding: 6px 12px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
+  .title { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; word-break: keep-all; }
   .sync-bar { text-align: center; font-size: 12px; font-weight: 700; padding: 6px; border-radius: 8px; margin-bottom: 10px; background: #ecfdf5; color: #059669; }
-  .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; width: 100%; }
-  .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 14px; font-weight: 800; }
-  .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; }
+  .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #fff7ed; padding: 8px; border-radius: 10px; border: 1px solid #fed7aa; width: 100%; }
+  .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #fdba74; border-radius: 6px; font-size: 14px; font-weight: 800; color: #9a3412; outline: none; }
+  .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #f97316; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+
   .month-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
   .month-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #334155; }
   .year-nav { display: flex; align-items: center; gap: 8px; }
   .year-nav button { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 8px; font-weight: 800; cursor: pointer; color: #1e293b; }
   .month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
   .m-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 0; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
-  .m-btn.active { background: #2563eb; color: #fff; border-color: #1d4ed8; font-weight: 800; }
+  .m-btn.active { background: #f97316; color: #fff; border-color: #ea580c; font-weight: 800; }
   .cal-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
   .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 800; color: #c2410c; }
-  .cal-badge { font-size: 11px; background: #ffedd5; color: #ea580c; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .cal-badge { font-size: 11px; background: #ffedd5; color: #ea580c; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 3px; font-size: 12px; }
   .cal-dow { font-weight: 700; color: #9a3412; padding-bottom: 4px; font-size: 11px; }
   .cal-dow:first-child { color: #ef4444; }
