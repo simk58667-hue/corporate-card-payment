@@ -31,16 +31,16 @@
   .month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
   .m-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 0; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
   .m-btn.active { background: #2563eb; color: #fff; border-color: #1d4ed8; font-weight: 800; }
-  .cal-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 800; color: #1e3a8a; }
-  .cal-badge { font-size: 11px; background: #dbeafe; color: #1d4ed8; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .cal-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 800; color: #c2410c; }
+  .cal-badge { font-size: 11px; background: #ffedd5; color: #ea580c; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 3px; font-size: 12px; }
-  .cal-dow { font-weight: 700; color: #64748b; padding-bottom: 4px; font-size: 11px; }
+  .cal-dow { font-weight: 700; color: #9a3412; padding-bottom: 4px; font-size: 11px; }
   .cal-dow:first-child { color: #ef4444; }
-  .cal-dow:last-child { color: #2563eb; }
-  .cal-day { padding: 5px 0; border-radius: 6px; color: #334155; font-weight: 500; }
-  .cal-today { border: 1.5px solid #94a3b8; font-weight: 800; }
-  .cal-used { background: #2563eb; color: #ffffff !important; font-weight: 800; border-radius: 50%; }
+  .cal-dow:last-child { color: #ea580c; }
+  .cal-day { padding: 5px 0; border-radius: 6px; color: #431407; font-weight: 500; }
+  .cal-today { border: 1.5px solid #fb923c; font-weight: 800; }
+  .cal-used { background: #f97316; color: #ffffff !important; font-weight: 800; border-radius: 50%; }
   .bal-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 14px; padding: 18px; text-align: center; }
   .bal-sub { font-size: 13px; color: #93c5fd; margin-bottom: 5px; }
   .bal-num { font-size: 31px; font-weight: 800; }
@@ -88,7 +88,7 @@
     </div>
     <div class="month-box">
       <div class="month-top">
-        <span>📂 월별 저장창고</span>
+        <span>📂 주유 로그(Log) 관리</span>
         <div class="year-nav">
           <button type="button" onclick="changeYear(-1)">◀</button>
           <span id="yearTxt">2026년</span>
