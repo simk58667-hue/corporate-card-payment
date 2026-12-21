@@ -279,20 +279,11 @@
 
   function closeUreaModal() {
     document.getElementById('ureaModalBg').style.display = 'none';
-    if (!ureaVoiceText) return;
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (ureaVoiceText && 'speechSynthesis' in window) {
       var msg = new SpeechSynthesisUtterance(ureaVoiceText);
       msg.lang = 'ko-KR';
       msg.rate = 0.95;
-      msg.volume = 0.8;
-      var spoken = false;
-      msg.onstart = function() { spoken = true; };
       window.speechSynthesis.speak(msg);
-      setTimeout(function() { if (!spoken) playChime(); }, 350);
-    } else {
-      playChime();
     }
   }
 
