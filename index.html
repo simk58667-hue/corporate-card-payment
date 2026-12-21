@@ -235,7 +235,7 @@
 
   function saveFuelPrice() {
     var v = parseInt(document.getElementById('priceInp').value, 10);
-    if (!v || v < 500) { alert('올바른 경유 단가(예: 1729)를 입력해주세요.'); return; }
+    if (!v || v < 500) { alert('최근 경유 단가(예: 1729)를 입력해주세요.'); return; }
     if (priceRef) {
       priceRef.set(v);
       document.getElementById('priceEdit').style.display = 'none';
@@ -248,7 +248,7 @@
     document.getElementById('ureaModalDesc').innerHTML =
       '마지막 요소수 주입(<strong>' + lastStr + '</strong>) 이후<br>' +
       '누적 주유비 <strong style="color:#ea580c; font-size:17px;">' + accWon.toLocaleString() + '원</strong> (약 <strong>' + estLiters + 'L</strong>) 도달!<br><br>' +
-      '15L 탱크 보충 시기입니다.<br><strong>다음 복귀 주유 시 요소수를 보충</strong>해 주세요.';
+      '14L 탱크 보충 시기입니다.<br><strong>다음 복귀 주유 시 요소수를 보충</strong>해 주세요.';
     ureaVoiceText = carNum + ' 차량, 요소수 주입 후 누적 주유량 약 ' + estLiters + '리터에 도달했습니다. 다음 주유 시 요소수를 보충하세요.';
     document.getElementById('ureaModalBg').style.display = 'flex';
     if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
