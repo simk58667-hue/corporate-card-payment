@@ -70,7 +70,7 @@
 <body>
 <div class="wrap">
   <div class="card">
-    <div class="sync-bar" id="syncStatus">🔄 2인 실시간 공유 연결 중...</div>
+    <div class="sync-bar" id="syncStatus">🔄 3인 실시간 공유 연결 중...</div>
     <div class="header">
       <button type="button" class="car-btn" onclick="toggleCar()"><span id="carTxt">7423</span> <span style="font-size:14px">✎</span></button>
       <span class="title"> 법인체크결제(주유외 고장수리)</span>
@@ -173,7 +173,7 @@
         items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
       }
       var st = document.getElementById('syncStatus');
-      st.innerText = '✅ 2인 실시간 공유 연결됨 (' + curYM + ')';
+      st.innerText = '✅ 3인 실시간 공유 연결됨 (' + curYM + ')';
       st.style.background = '#ecfdf5';
       st.style.color = '#059669';
       draw();
