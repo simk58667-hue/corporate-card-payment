@@ -17,15 +17,17 @@
   body { background: #f1f5f9; color: #1e293b; display: flex; justify-content: center; padding: 14px; }
   .wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
   .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
-  .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
+  .header { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px; }
   .car-btn { background: #fff7ed; color: #ea580c; border: 2px solid #fdba74; font-weight: 900; font-size: 20px; padding: 6px 12px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
   .title { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; word-break: keep-all; }
   .sync-row { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
   .sync-bar { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 6px; border-radius: 8px; background: #ecfdf5; color: #059669; }
   .btn-test { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-  .car-edit { display: none; gap: 6px; margin-bottom: 14px; background: #fff7ed; padding: 8px; border-radius: 10px; border: 1px solid #fed7aa; width: 100%; }
+  .car-edit { display: none; gap: 6px; margin-bottom: 12px; background: #fff7ed; padding: 8px; border-radius: 10px; border: 1px solid #fed7aa; width: 100%; }
   .car-edit input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #fdba74; border-radius: 6px; font-size: 14px; font-weight: 800; color: #9a3412; outline: none; }
   .car-edit button { flex-shrink: 0; padding: 8px 12px; background: #f97316; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+  .price-bar { display: flex; justify-content: space-between; align-items: center; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; color: #9a3412; font-weight: 700; }
+  .btn-price-edit { background: #fff; color: #ea580c; border: 1px solid #fdba74; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 800; cursor: pointer; }
   .month-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
   .month-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #334155; }
   .year-nav { display: flex; align-items: center; gap: 8px; }
@@ -107,9 +109,17 @@
       <input type="text" id="carInp" placeholder="차량번호 입력">
       <button type="button" onclick="saveCar()">변경</button>
     </div>
+    <div class="price-bar">
+      <span>⛽ 적용 경유단가: <strong id="fuelPriceTxt" style="color:#ea580c;">1,729원</strong>/L</span>
+      <button type="button" class="btn-price-edit" onclick="togglePriceEdit()">유가변경 ✎</button>
+    </div>
+    <div class="car-edit" id="priceEdit">
+      <input type="number" inputmode="numeric" id="priceInp" placeholder="현재 경유 리터당 가격 (예: 1729)">
+      <button type="button" onclick="saveFuelPrice()">저장</button>
+    </div>
     <div class="month-box">
       <div class="month-top">
-        <span>📂 월별 주유(Log)관리</span>
+        <span>📂 월별 주유(Log)</span>
         <div class="year-nav">
           <button type="button" onclick="changeYear(-1)">◀</button>
           <span id="yearTxt">2026년</span>
@@ -148,7 +158,7 @@
       <label for="daySelect">📅 결제 날짜 선택</label>
       <select id="daySelect"></select>
     </div>
-    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수)">
+    <input type="text" class="inp" id="memoInp" placeholder="사용처 및 내용 (예: 주유, 요소수, 김기사)">
     <div class="amt-wrap">
       <input type="text" inputmode="numeric" class="inp" id="amtInp" placeholder="결제 금액 입력" oninput="formatComma(this)">
       <span class="amt-unit">원</span>
@@ -182,9 +192,11 @@
 </script>
 <script>
   var BUDGET = 2000000, curType = '주유', curImg = '', carNum = '7423', items = [];
+  var FUEL_PRICE = 1729;
+  var TARGET_LITERS = 255;
   var now = new Date();
   var selYear = now.getFullYear(), selMonth = now.getMonth() + 1;
-  var db, carRef, itemsRef, ureaVoiceText = '';
+  var db, carRef, priceRef, itemsRef, ureaVoiceText = '';
 
   function getSelYM() {
     return selYear + '-' + String(selMonth).padStart(2, '0');
@@ -196,31 +208,57 @@
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     carRef = db.ref('carNum');
+    priceRef = db.ref('fuelPrice');
 
     carRef.on('value', function(snap) {
       carNum = snap.val() || '7423';
       draw();
     });
 
+    priceRef.on('value', function(snap) {
+      var val = parseInt(snap.val(), 10);
+      if (val && val > 500) {
+        FUEL_PRICE = val;
+        document.getElementById('fuelPriceTxt').innerText = FUEL_PRICE.toLocaleString() + '원';
+      }
+    });
+
     loadMonthData();
-    checkUreaAlert();
+    checkUreaAlert(false);
   }
 
-  function showUreaPopup(diffDays, lastStr) {
+  function togglePriceEdit() {
+    var b = document.getElementById('priceEdit'), i = document.getElementById('priceInp');
+    if (b.style.display === 'flex') { b.style.display = 'none'; }
+    else { i.value = FUEL_PRICE; b.style.display = 'flex'; i.focus(); }
+  }
+
+  function saveFuelPrice() {
+    var v = parseInt(document.getElementById('priceInp').value, 10);
+    if (!v || v < 500) { alert('올바른 경유 단가(예: 1729)를 입력해주세요.'); return; }
+    if (priceRef) {
+      priceRef.set(v);
+      document.getElementById('priceEdit').style.display = 'none';
+      alert('경유 단가가 ' + v.toLocaleString() + '원/L로 저장되었습니다.\n요소수 알림 기준액도 ' + (v * TARGET_LITERS).toLocaleString() + '원으로 자동 갱신됩니다.');
+    }
+  }
+
+  function showUreaPopup(accWon, lastStr) {
+    var estLiters = Math.round(accWon / FUEL_PRICE);
     document.getElementById('ureaModalDesc').innerHTML =
-      '마지막 요소수 주입일(<strong>' + lastStr + '</strong>)로부터<br>' +
-      '<strong style="color:#ea580c; font-size:18px;">' + diffDays + '일</strong>이 경과했습니다.<br><br>' +
-      '주유량 약 200~240L 도달 시점입니다.<br><strong>요소수 12L 보충</strong>을 확인해 주세요.';
-    ureaVoiceText = carNum + ' 차량, 마지막 요소수 주입 후 ' + diffDays + '일이 지났습니다. 요소수 12리터 보충 시기입니다.';
+      '마지막 요소수 주입(<strong>' + lastStr + '</strong>) 이후<br>' +
+      '누적 주유비 <strong style="color:#ea580c; font-size:17px;">' + accWon.toLocaleString() + '원</strong> (약 <strong>' + estLiters + 'L</strong>) 도달!<br><br>' +
+      '15L 탱크 보충 시기입니다.<br><strong>다음 복귀 주유 시 요소수를 보충</strong>해 주세요.';
+    ureaVoiceText = carNum + ' 차량, 요소수 주입 후 누적 주유량 약 ' + estLiters + '리터에 도달했습니다. 다음 주유 시 요소수를 보충하세요.';
     document.getElementById('ureaModalBg').style.display = 'flex';
     if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
   }
 
   function testUreaAlert() {
-    showUreaPopup(14, (now.getMonth() + 1) + '월 ' + now.getDate() + '일 [테스트]');
+    checkUreaAlert(true);
   }
 
- function closeUreaModal() {
+  function closeUreaModal() {
     document.getElementById('ureaModalBg').style.display = 'none';
     if (ureaVoiceText && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -232,7 +270,7 @@
     }
   }
 
-  function checkUreaAlert() {
+  function checkUreaAlert(isManual) {
     if (!db) return;
     var curYM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     var prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -242,31 +280,48 @@
       db.ref('items/' + prevYM).once('value'),
       db.ref('items/' + curYM).once('value')
     ]).then(function(snaps) {
-      var lastUreaDate = null;
+      var allRows = [];
       snaps.forEach(function(snap) {
         var val = snap.val();
         if (!val) return;
-        Object.keys(val).forEach(function(k) {
-          var row = val[k];
-          if (row.memo && row.memo.indexOf('요소수') !== -1 && row.date) {
-            var parts = row.date.split(' ')[0].split('.');
-            var dt = new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
-            if (!lastUreaDate || dt > lastUreaDate) lastUreaDate = dt;
-          }
-        });
+        Object.keys(val).forEach(function(k) { allRows.push(val[k]); });
       });
 
-      var todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      if (lastUreaDate) {
-        var diffDays = Math.floor((todayZero - lastUreaDate) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 14) {
-          var lastStr = (lastUreaDate.getMonth() + 1) + '월 ' + lastUreaDate.getDate() + '일';
-          showUreaPopup(diffDays, lastStr);
+      allRows.sort(function(a, b) {
+        var da = (a.date || '').replace(/[^0-9]/g, '');
+        var dbStr = (b.date || '').replace(/[^0-9]/g, '');
+        return da.localeCompare(dbStr);
+      });
+
+      var lastUreaIdx = -1;
+      for (var i = 0; i < allRows.length; i++) {
+        if (allRows[i].memo && allRows[i].memo.indexOf('요소수') !== -1) {
+          lastUreaIdx = i;
         }
+      }
+
+      var accFuelWon = 0;
+      var lastUreaDateStr = '기록 없음';
+      if (lastUreaIdx !== -1) {
+        lastUreaDateStr = (allRows[lastUreaIdx].date || '').split(' ')[0];
+      }
+
+      for (var j = lastUreaIdx + 1; j < allRows.length; j++) {
+        if (allRows[j].type === '주유') {
+          accFuelWon += (allRows[j].amt || 0);
+        }
+      }
+
+      var targetWon = TARGET_LITERS * FUEL_PRICE;
+      if (accFuelWon >= targetWon) {
+        showUreaPopup(accFuelWon, lastUreaDateStr);
+      } else if (isManual) {
+        var estL = Math.round(accFuelWon / FUEL_PRICE);
+        var remainL = Math.max(0, TARGET_LITERS - estL);
+        alert('현재 누적 주유비: ' + accFuelWon.toLocaleString() + '원 (약 ' + estL + 'L)\n적용 유가: ' + FUEL_PRICE.toLocaleString() + '원/L\n마지막 요소수: ' + lastUreaDateStr + '\n\n보충 기준(' + TARGET_LITERS + 'L / ' + targetWon.toLocaleString() + '원)까지 약 ' + remainL + 'L 여유 있습니다.');
       }
     });
   }
-
   function loadMonthData() {
     if (itemsRef) itemsRef.off();
     var ym = getSelYM();
@@ -409,12 +464,14 @@
       curImg = '';
       btn.disabled = false;
       btn.innerText = '차감 및 정산 저장';
+      checkUreaAlert(false);
     }).catch(function(err) {
       alert('저장에 실패했습니다. Firebase 보안 규칙(읽기/쓰기 true)을 확인해주세요.');
       btn.disabled = false;
       btn.innerText = '차감 및 정산 저장';
     });
   }
+
   function delItem(idx) {
     if (confirm('내역을 삭제하고 잔액을 복구할까요? (상대방 화면에서도 함께 삭제됩니다)')) {
       var targetKey = items[idx]._key;
@@ -468,7 +525,6 @@
       if (top.img) { ri.src = top.img; ri.style.display = 'block'; } else { ri.style.display = 'none'; }
     } else { rb.style.display = 'none'; }
   }
-
   function sendKakao() {
     if (items.length === 0) { alert('전송할 내역이 없습니다. 먼저 금액을 입력해 저장해주세요.'); return; }
     var top = items[0], remStr = document.getElementById('balTxt').innerText, usedDaysMap = {};
