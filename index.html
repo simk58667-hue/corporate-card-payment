@@ -97,7 +97,7 @@
   <div class="card">
     <div class="sync-row">
       <div class="sync-bar" id="syncStatus">🔄 3인 실시간 공유 연결 중...</div>
-      <button type="button" class="btn-test" onclick="testUreaAlert()">🚨 알림테스트</button>
+      <button type="button" class="btn-test" onclick="testUreaAlert()">🚨 요소수알림</button>
     </div>
     <div class="header">
       <button type="button" class="car-btn" onclick="toggleCar()"><span id="carTxt">7423</span> <span style="font-size:14px">✎</span></button>
@@ -220,13 +220,14 @@
     showUreaPopup(14, (now.getMonth() + 1) + '월 ' + now.getDate() + '일 [테스트]');
   }
 
-  function closeUreaModal() {
+ function closeUreaModal() {
     document.getElementById('ureaModalBg').style.display = 'none';
     if (ureaVoiceText && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       var msg = new SpeechSynthesisUtterance(ureaVoiceText);
       msg.lang = 'ko-KR';
       msg.rate = 0.95;
+      msg.volume = 0.5;
       window.speechSynthesis.speak(msg);
     }
   }
