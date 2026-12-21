@@ -239,7 +239,7 @@
     if (priceRef) {
       priceRef.set(v);
       document.getElementById('priceEdit').style.display = 'none';
-      alert('경유 단가가 ' + v.toLocaleString() + '원/L로 저장되었습니다.\n요소수 알림 기준액도 ' + (v * TARGET_LITERS).toLocaleString() + '원으로 자동 갱신됩니다.');
+      alert('경유 단가가 ' + v.toLocaleString() + '원/L로 저장되었습니다.');
     }
   }
 
@@ -265,7 +265,7 @@
       var msg = new SpeechSynthesisUtterance(ureaVoiceText);
       msg.lang = 'ko-KR';
       msg.rate = 0.95;
-      msg.volume = 0.7;
+      msg.volume = 0.6;
       window.speechSynthesis.speak(msg);
     }
   }
