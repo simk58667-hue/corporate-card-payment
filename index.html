@@ -542,37 +542,122 @@
       if (top.img) { ri.src = top.img; ri.style.display = 'block'; } else { ri.style.display = 'none'; }
     } else { rb.style.display = 'none'; }
   }
-  function sendKakao() {
+    function sendKakao() {
     if (items.length === 0) { alert('전송할 내역이 없습니다. 먼저 금액을 입력해 저장해주세요.'); return; }
-    var top = items[0], remStr = document.getElementById('balTxt').innerText, usedDaysMap = {};
+    
+    // 1. 가장 최근 결제건의 날짜(예: 28일)를 기준으로 같은 날 결제된 모든 내역 추출
+    var targetDay = items[0].day;
+    var dayItems = items.filter(function(it) { return it.day === targetDay; });
+    // 등록 시간순(오래된 순) 정렬
+    dayItems.sort(function(a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+
+    var remStr = document.getElementById('balTxt').innerText;
+    var usedDaysMap = {};
     for (var i = 0; i < items.length; i++) { if (items[i].day) usedDaysMap[items[i].day] = true; }
     var sortedDays = Object.keys(usedDaysMap).map(Number).sort(function(a, b) { return a - b; });
     var daysText = sortedDays.map(function(d) { return d + '일'; }).join(', ');
-    var txt = '[' + carNum + ' 법인체크결제 (주유외 고장수리)]\n• 결제일시: ' + top.date + '\n• 항목: ' + top.type + ' (' + (top.memo || '카드결제') + ')\n• 결제금액: -' + top.amt.toLocaleString() + '원\n• 남은잔액: ' + remStr + '\n• ' + selMonth + '월 사용일: ' + daysText;
 
-    var c = document.createElement('canvas'); c.width = 720; c.height = top.img ? 960 : 480;
-    var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    // 2. 해당 날짜 전체 내역 텍스트 및 합계 계산
+    var dayTotal = 0;
+    var detailLines = [];
+    var imgs = [];
+    for (var j = 0; j < dayItems.length; j++) {
+      var dItem = dayItems[j];
+      dayTotal += dItem.amt;
+      detailLines.push('  ' + (j + 1) + ') [' + dItem.type + '] ' + (dItem.memo || '카드결제') + ' : -' + dItem.amt.toLocaleString() + '원');
+      if (dItem.img) imgs.push(dItem.img);
+    }
+
+    var dateTitle = (now.getMonth() + 1) + '월 ' + targetDay + '일';
+    var txt = '[' + carNum + ' 법인체크결제 (' + dateTitle + ' 총 ' + dayItems.length + '건)]\n'
+            + detailLines.join('\n') + '\n'
+            + '• ' + dateTitle + ' 합계: -' + dayTotal.toLocaleString() + '원\n'
+            + '• 남은잔액: ' + remStr + '\n'
+            + '• 이번달 사용일: ' + daysText;
+
+    // 3. 내역 개수 및 영수증 이미지 개수에 맞춰 캔버스 높이 자동 계산
+    var listHeight = dayItems.length * 42;
+    var imgAreaHeight = imgs.length > 0 ? (imgs.length * 475) : 0;
+    var c = document.createElement('canvas');
+    c.width = 720;
+    c.height = 360 + listHeight + imgAreaHeight;
+
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // 상단 차량번호 및 제목
     ctx.fillStyle = '#1d4ed8'; ctx.font = '900 44px sans-serif'; ctx.fillText(carNum, 40, 68);
     var cw = ctx.measureText(carNum).width;
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('법인체크결제 (주유외 고장수리)', 40 + cw + 14, 65);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('법인체크결제 (' + dateTitle + ' 정산)', 40 + cw + 14, 65);
+
+    // 잔액 박스
     ctx.fillStyle = '#1e3a8a'; ctx.fillRect(40, 95, 640, 140);
-    ctx.fillStyle = '#93c5fd'; ctx.font = '22px sans-serif'; ctx.fillText(selMonth + '월 남은 잔액 (월 한도 2,000,000원)', 70, 145);
+    ctx.fillStyle = '#93c5fd'; ctx.font = '22px sans-serif'; ctx.fillText('남은 잔액 (월 한도 2,000,000원)', 70, 145);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(remStr, 70, 205);
-    ctx.fillStyle = '#334155'; ctx.font = '24px sans-serif';
-    ctx.fillText('결제일시: ' + top.date, 40, 285); ctx.fillText('항목: [' + top.type + '] ' + (top.memo || '카드결제'), 40, 330);
-    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('결제금액: -' + top.amt.toLocaleString() + '원', 40, 380);
-    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(selMonth + '월 카드사용일: ' + daysText, 40, 425);
+
+    // 날짜별 결제 내역 리스트 출력
+    var curY = 280;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('결제일자: ' + dateTitle + ' (총 ' + dayItems.length + '건)', 40, curY);
+    curY += 42;
+
+    for (var k = 0; k < dayItems.length; k++) {
+      var item = dayItems[k];
+      ctx.fillStyle = '#334155'; ctx.font = '23px sans-serif';
+      var label = (k + 1) + '. [' + item.type + '] ' + (item.memo || '카드결제');
+      if (label.length > 22) label = label.substring(0, 22) + '..';
+      ctx.fillText(label, 50, curY);
+
+      ctx.fillStyle = '#e11d48'; ctx.font = 'bold 23px sans-serif';
+      ctx.fillText('-' + item.amt.toLocaleString() + '원', 515, curY);
+      curY += 42;
+    }
+
+    // 해당 일자 총 합계 및 이번 달 사용일
+    ctx.fillStyle = '#e11d48'; ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(dateTitle + ' 총 결제액: -' + dayTotal.toLocaleString() + '원', 40, curY + 8);
+    curY += 48;
+    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('이번 달 카드사용일: ' + daysText, 40, curY);
+    curY += 30;
 
     function done() {
       c.toBlob(function(blob) {
-        var f = new File([blob], carNum + '_정산내역.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ title: carNum + ' 법인체크결제 정산', text: txt, files: [f] }).catch(function(){}); }
-        else if (navigator.share) { navigator.share({ title: carNum + ' 법인체크결제 정산', text: txt }).catch(function(){}); }
-        else { var a = document.createElement('a'); a.download = carNum + '_정산내역.png'; a.href = c.toDataURL('image/png'); a.click(); alert('정산 이미지가 저장되었습니다. 카카오톡에 첨부해주세요!'); }
+        var f = new File([blob], carNum + '_' + targetDay + '일_정산내역.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          navigator.share({ title: carNum + ' ' + dateTitle + ' 정산내역', text: txt, files: [f] }).catch(function(){});
+        } else if (navigator.share) {
+          navigator.share({ title: carNum + ' ' + dateTitle + ' 정산내역', text: txt }).catch(function(){});
+        } else {
+          var a = document.createElement('a');
+          a.download = carNum + '_' + targetDay + '일_정산내역.png';
+          a.href = c.toDataURL('image/png');
+          a.click();
+          alert('정산 이미지가 저장되었습니다. 카카오톡에 첨부해주세요!');
+        }
       }, 'image/png');
     }
-    if (top.img) { var im = new Image(); im.onload = function() { ctx.drawImage(im, 40, 455, 640, 460); done(); }; im.src = top.img; }
-    else { done(); }
+
+    // 4. 첨부된 영수증 사진이 여러 장일 경우 순차적으로 이미지 아래에 이어 붙이기
+    if (imgs.length > 0) {
+      var loaded = 0;
+      imgs.forEach(function(src, idx) {
+        var im = new Image();
+        im.onload = function() {
+          ctx.drawImage(im, 40, curY + (idx * 475), 640, 460);
+          loaded++;
+          if (loaded === imgs.length) done();
+        };
+        im.onerror = function() {
+          loaded++;
+          if (loaded === imgs.length) done();
+        };
+        im.src = src;
+      });
+    } else {
+      done();
+    }
   }
 
   function sendAllReport() {
